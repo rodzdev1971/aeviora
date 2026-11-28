@@ -8,17 +8,21 @@ import { useLanguage } from "../i18n/useLanguage.js";
 
 const concepts = [
   { id: "peptides", title: "Peptides", icon: Sparkles, description: "Explore peptide signaling and related areas of neurological research." },
-  { id: "supplements", title: "Supplements", icon: Pill, description: "Learn about dietary supplement ingredients and questions to ask before taking them." },
+  { id: "supplements", title: "Supplements/Vitamins", icon: Pill, description: "Learn about dietary supplement ingredients and questions to ask before taking them." },
   { id: "nutrition", title: "Nutrition", icon: Leaf, description: "Explore foods and nutrients that are part of a balanced approach to wellness." },
 ];
 
 const entries = [
   { name: "Nootropics", category: "Peptides", description: "A broad term for substances studied or promoted for cognitive effects. Nootropics are not necessarily peptides, and evidence and risks vary by substance.", source: "https://www.nccih.nih.gov/health/tips/things-to-know-about-dietary-supplements-for-cognitive-function-dementia-and-alzheimers-disease", tags: "cognition focus brain" },
+  { name: "PE 22-28 (Semax)", category: "Nootropics", description: "An experimental spadin-derived peptide studied in cells and mice. These findings do not establish cognitive benefits or safety in people; PE 22-28 is distinct from Semax.", source: "https://pubmed.ncbi.nlm.nih.gov/?term=PE-22-28+peptide", tags: "peptides nootropics nootropic research semax" },
+  { name: "Pinealon (Epithalon)", category: "Nootropics", description: "An experimental tripeptide studied in laboratory research. Clinical benefits and safety for cognitive enhancement are not established; Pinealon is distinct from Epithalon.", source: "https://khavinson.info/assets/files/skan/2016-khavinson_lin_tarn.pdf", tags: "peptides nootropics nootropic research epithalon EDR" },
   { name: "Neuropeptides", category: "Peptides", description: "Small chains of amino acids that act as signaling molecules in the nervous system. Researchers continue to study their roles in neural communication.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12178255/", tags: "neuropeptide brain signaling" },
   { name: "Antioxidants", category: "Peptides", description: "A broad group of substances that interact with free radicals. Antioxidants are not necessarily peptides, and research on supplements varies by ingredient.", source: "https://www.nccih.nih.gov/health/antioxidant-supplements-what-you-need-to-know", tags: "antioxidant antixoxidant oxidative" },
-  { name: "Oxytocin", category: "Peptides", description: "A naturally occurring peptide hormone and signaling molecule studied for its roles in the nervous system.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11072502/", tags: "neuropeptide hormone" },
-  { name: "Omega-3 fish oil", category: "Supplements", description: "A supplement source of omega-3 fatty acids. More research is needed on the effects of omega-3s on the brain.", source: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/", tags: "dha epa supplement" },
-  { name: "Vitamin B12", category: "Supplements", description: "A nutrient needed to keep nerve and blood cells healthy; supplements are one way to obtain it when appropriate.", source: "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/", tags: "b12 nerve vitamin" },
+  { name: "Glutathione", category: "Antioxidants", description: "A naturally occurring tripeptide that helps protect cells, including brain cells, from oxidative stress. Its role in the body does not establish the benefits of supplementation for neurological conditions.", source: "https://pubmed.ncbi.nlm.nih.gov/40313177/", tags: "peptides antioxidant antioxidants GSH" },
+  { name: "VIP (Vasoactive Intestinal Peptide)", category: "Neuropeptides", description: "A naturally occurring neuropeptide found in the central and peripheral nervous systems. It participates in signaling involved in several body functions, including digestion and immune regulation.", source: "https://pubmed.ncbi.nlm.nih.gov/22139413/", tags: "peptides neuropeptides vasoactive intestinal peptide VIP" },
+  { name: "Oxytocin", category: "Neuropeptides", description: "A naturally occurring peptide hormone and signaling molecule studied for its roles in the nervous system.", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11072502/", tags: "peptides neuropeptide hormone" },
+  { name: "Omega-3 fish oil", category: "Supplements/Vitamins", description: "A supplement source of omega-3 fatty acids. More research is needed on the effects of omega-3s on the brain.", source: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/", tags: "dha epa supplement" },
+  { name: "Vitamin B12", category: "Supplements/Vitamins", description: "A nutrient needed to keep nerve and blood cells healthy; supplements are one way to obtain it when appropriate.", source: "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/", tags: "b12 nerve vitamin" },
   { name: "Fish and seafood", category: "Nutrition", description: "Foods that can provide omega-3 fatty acids, including DHA, a component of cells in the brain.", source: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/", tags: "omega-3 dha food" },
   { name: "Fruits and vegetables", category: "Nutrition", description: "Foods that supply a variety of nutrients and can be part of a balanced eating pattern.", source: "https://www.myplate.gov/eat-healthy/what-is-myplate", tags: "food diet antioxidants" },
 ];
@@ -27,8 +31,15 @@ export default function Neurology() {
   useLanguage();
   const [query, setQuery] = useState("");
   const normalized = query.trim().toLowerCase();
-  const matchingConcepts = concepts.filter((item) => `${item.title} ${item.description}`.toLowerCase().includes(normalized));
-  const matchingEntries = entries.filter((item) => `${item.name} ${item.category} ${item.description} ${item.tags}`.toLowerCase().includes(normalized));
+  const topicNames = ["Nootropics", "Neuropeptides", "Antioxidants", "Supplements/Vitamins", "Nutrition"];
+  const groups = topicNames.map((name) => {
+    const topic = entries.find((item) => item.name === name) || concepts.find((item) => item.title === name);
+    const children = entries.filter((item) => item.category === name);
+    const matches = (item) => `${item.name || item.title} ${item.category || ""} ${item.description} ${item.tags || ""}`.toLowerCase().includes(normalized);
+    const topicMatches = !normalized || matches(topic) || (normalized === "peptides" && topic.category === "Peptides");
+    return { name, topic, children: topicMatches ? children : children.filter(matches), topicMatches };
+  }).filter((group) => group.topicMatches || group.children.length > 0);
+  const resultCount = groups.reduce((count, group) => count + group.children.length + (group.topicMatches ? 1 : 0), 0);
   const searchTopic = (value) => {
     setQuery(value);
     document.getElementById("neurology-search")?.focus();
@@ -59,7 +70,7 @@ export default function Neurology() {
             <h2 id="explore-heading" className="mt-2 font-display text-3xl text-aeviora-charcoal">{t("Explore neurological wellness topics")}</h2>
             <p className="mt-4 max-w-3xl text-base leading-7 text-aeviora-slate">{t("Browse concepts and examples to learn more. Inclusion is educational and does not confirm that a product or service is available or appropriate for you.")}</p>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {concepts.map(({ id, title, icon: Icon, description }) => <article key={id} className="border border-aeviora-border bg-aeviora-ivory p-6">
+              {concepts.map(({ id, title, icon: Icon, description }) => <article key={id} className="neurology-card border border-aeviora-border bg-aeviora-ivory p-6">
                 <Icon aria-hidden="true" className="text-aeviora-primary" size={26} />
                 <h3 className="mt-4 font-display text-xl text-aeviora-charcoal">{t(title)}</h3>
                 <p className="mt-3 text-sm leading-6 text-aeviora-slate">{t(description)}</p>
@@ -73,9 +84,14 @@ export default function Neurology() {
                 <div className="mt-2 flex items-center gap-3 border border-aeviora-border bg-white px-4 focus-within:border-aeviora-primary focus-within:ring-2 focus-within:ring-aeviora-softSage"><Search size={19} aria-hidden="true" className="shrink-0 text-aeviora-slate" /><input id="neurology-search" type="search" maxLength={100} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Try neuropeptides, omega-3, or nutrition")} className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" aria-describedby="neurology-search-help" /></div>
                 <p id="neurology-search-help" className="mt-2 text-xs leading-5 text-aeviora-slate">{t("Search this educational collection by topic, ingredient, or example. Results update as you type.")}</p>
               </div>
-              <p role="status" className="mt-6 text-sm text-aeviora-slate">{matchingEntries.length + (normalized ? matchingConcepts.length : 0)} {t("results")}</p>
-              {normalized && matchingConcepts.length > 0 && <div className="mt-4 grid gap-3 sm:grid-cols-2">{matchingConcepts.map((item) => <article key={item.id} className="border border-aeviora-border bg-aeviora-ivory p-5"><p className="text-xs font-semibold uppercase text-aeviora-gold">{t("Concept")}</p><h3 className="mt-2 font-display text-xl text-aeviora-charcoal">{t(item.title)}</h3><p className="mt-2 text-sm leading-6 text-aeviora-slate">{t(item.description)}</p></article>)}</div>}
-              {matchingEntries.length > 0 ? <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{matchingEntries.map((item) => <article key={item.name} className="border border-aeviora-border p-5"><p className="text-xs font-semibold uppercase text-aeviora-gold">{t(item.category)}</p><h3 className="mt-2 font-display text-xl text-aeviora-charcoal">{t(item.name)}</h3><p className="mt-2 text-sm leading-6 text-aeviora-slate">{t(item.description)}</p><a href={item.source} className="mt-4 inline-block text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t("Read the source")}</a></article>)}</div> : !matchingConcepts.length && <p className="mt-4 text-sm text-aeviora-slate">{t("No matches found. Try another term or clear your search.")}</p>}
+              <p role="status" className="mt-6 text-sm text-aeviora-slate">{resultCount} {t("results")}</p>
+              {groups.length ? <div className="mt-4 grid items-start gap-4 md:grid-cols-2">{groups.map(({ name, topic, children }) => <article key={name} className="neurology-card border border-aeviora-border bg-aeviora-ivory p-5">
+                <p className="text-xs font-semibold uppercase text-aeviora-gold">{t(topic.category || "Concept")}</p>
+                <h3 className="mt-2 font-display text-xl text-aeviora-charcoal">{t(name)}</h3>
+                <p className="mt-2 text-sm leading-6 text-aeviora-slate">{t(topic.description)}</p>
+                {topic.source && <a href={topic.source} className="mt-3 inline-block text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t("Read the source")}</a>}
+                {children.length > 0 && <div className="mt-5 space-y-4 border-t border-aeviora-border pt-4">{children.map((item) => <section key={item.name} className="bg-white p-4"><h4 className="font-display text-lg text-aeviora-charcoal">{t(item.name)}</h4><p className="mt-2 text-sm leading-6 text-aeviora-slate">{t(item.description)}</p><a href={item.source} className="mt-3 inline-block text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t("Read the source")}</a></section>)}</div>}
+              </article>)}</div> : <p className="mt-4 text-sm text-aeviora-slate">{t("No matches found. Try another term or clear your search.")}</p>}
             </div>
             <p className="mt-8 border-l-2 border-aeviora-gold pl-4 text-sm leading-6 text-aeviora-slate">{t("This page is educational, not medical advice. Evidence and risks vary by product. Discuss supplements and treatments with a licensed healthcare professional, including possible interactions. Compounded drugs are not FDA-approved.")} <a className="underline underline-offset-4" href="https://www.fda.gov/drugs/human-drug-compounding/compounding-and-fda-questions-and-answers">{t("FDA information on compounding")}</a></p>
           </div>
@@ -85,3 +101,13 @@ export default function Neurology() {
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+

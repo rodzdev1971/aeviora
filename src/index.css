@@ -78,3 +78,28 @@ input[type="checkbox"][aria-invalid="true"] {
 .animate-slide-in-left {
   animation: slideInLeft 340ms ease-out both;
 }
+/* Neurology topic cards */
+.neurology-card {
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgba(28, 49, 40, 0.12);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .neurology-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 36px rgba(28, 49, 40, 0.22), 0 5px 12px rgba(28, 49, 40, 0.1);
+  }
+}
+
+.neurology-card:focus-within {
+  box-shadow: 0 8px 22px rgba(28, 49, 40, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neurology-card {
+    transition: none;
+  }
+}
+
+

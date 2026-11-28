@@ -42,6 +42,7 @@ export default function App() {
 
     <><LanguageSelector /><Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/neurology" element={<Neurology />} />
       <Route path="/Neuorology" element={<Neurology />} />
       <Route path="/register" element={<Register />} />
       <Route path="/business-affiliate/register" element={<BusinessAffiliateRegistration />} />
@@ -92,4 +93,5 @@ export default function App() {
     </Routes></>
   );
 }
+
 
