@@ -13,6 +13,12 @@ const concepts = [
 ];
 
 const entries = [
+  { name: "Carrier and Signaling Peptides", category: "Peptides", description: "Explore peptides studied for their roles in transporting substances or transmitting signals between cells. Their functions and evidence vary by peptide.", tags: "carrier signaling peptide transport communication" },
+  { name: "GHK-Cu", category: "Carrier and Signaling Peptides", description: "A copper-bound tripeptide studied in laboratory research. Its effects and safety as a treatment for neurological conditions have not been established.", source: "https://pubmed.ncbi.nlm.nih.gov/38599632/", tags: "peptides carrier signaling copper GHK Cu" },
+  { name: "GH, GRH and Secretagogue", category: "Peptides", description: "Explore growth hormone-releasing hormones and secretagogues, substances that stimulate the release of growth hormone. Effects, risks, and approval status vary by substance.", tags: "peptides GH GRH GHRH growth hormone releasing hormone secretagogue secretagogues" },
+  { name: "Sermorelin", category: "GH, GRH and Secretagogue", description: "A synthetic analogue of growth hormone-releasing hormone that stimulates growth hormone release. Evidence for neurological benefits is not established.", source: "https://pubmed.ncbi.nlm.nih.gov/18031173/", tags: "peptides growth hormone GHRH" },
+  { name: "Ipamorelin", category: "GH, GRH and Secretagogue", description: "A growth hormone secretagogue studied for its effects on growth hormone release. The FDA has identified safety concerns and limited safety information for certain routes of administration.", source: "https://www.fda.gov/drugs/human-drug-compounding/certain-bulk-drug-substances-use-compounding-may-present-significant-safety-risks", tags: "peptides growth hormone iparmorelin" },
+  { name: "Hexarelin", category: "GH, GRH and Secretagogue", description: "A synthetic growth hormone secretagogue studied for its effects on hormone release. Effects on growth hormone do not establish neurological benefits.", source: "https://pubmed.ncbi.nlm.nih.gov/7957536/", tags: "peptides growth hormone" },
   { name: "Nootropics", category: "Peptides", description: "A broad term for substances studied or promoted for cognitive effects. Nootropics are not necessarily peptides, and evidence and risks vary by substance.", source: "https://www.nccih.nih.gov/health/tips/things-to-know-about-dietary-supplements-for-cognitive-function-dementia-and-alzheimers-disease", tags: "cognition focus brain" },
   { name: "PE 22-28 (Semax)", category: "Nootropics", description: "An experimental spadin-derived peptide studied in cells and mice. These findings do not establish cognitive benefits or safety in people; PE 22-28 is distinct from Semax.", source: "https://pubmed.ncbi.nlm.nih.gov/?term=PE-22-28+peptide", tags: "peptides nootropics nootropic research semax" },
   { name: "Pinealon (Epithalon)", category: "Nootropics", description: "An experimental tripeptide studied in laboratory research. Clinical benefits and safety for cognitive enhancement are not established; Pinealon is distinct from Epithalon.", source: "https://khavinson.info/assets/files/skan/2016-khavinson_lin_tarn.pdf", tags: "peptides nootropics nootropic research epithalon EDR" },
@@ -27,12 +33,12 @@ const entries = [
   { name: "Fruits and vegetables", category: "Nutrition", description: "Foods that supply a variety of nutrients and can be part of a balanced eating pattern.", source: "https://www.myplate.gov/eat-healthy/what-is-myplate", tags: "food diet antioxidants" },
 ];
 
-export default function Neurology() {
+export default function Neurology({ peptidesOnly = false }) {
   useLanguage();
   const [query, setQuery] = useState("");
   const normalized = query.trim().toLowerCase();
-  const topicNames = ["Nootropics", "Neuropeptides", "Antioxidants", "Supplements/Vitamins", "Nutrition"];
-  const groups = topicNames.map((name) => {
+  const topicNames = ["GH, GRH and Secretagogue", "Carrier and Signaling Peptides", "Nootropics", "Neuropeptides", "Antioxidants", "Supplements/Vitamins", "Nutrition"];
+  const groups = topicNames.filter((name) => !peptidesOnly || !["Supplements/Vitamins", "Nutrition"].includes(name)).map((name) => {
     const topic = entries.find((item) => item.name === name) || concepts.find((item) => item.title === name);
     const children = entries.filter((item) => item.category === name);
     const matches = (item) => `${item.name || item.title} ${item.category || ""} ${item.description} ${item.tags || ""}`.toLowerCase().includes(normalized);
@@ -51,37 +57,37 @@ export default function Neurology() {
         <section className="bg-aeviora-primaryDark px-6 py-16 text-white sm:py-20">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-aeviora-lightGold">{t("Explore neurological wellness")}</p>
-              <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">{t("Explore the science of neurological wellness")}</h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-gray-200">{t("Discover educational information about peptides, supplements, and nutrition, and prepare for a conversation with your healthcare professional.")}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-aeviora-lightGold">{t(peptidesOnly ? "Explore peptides" : "Explore neurological wellness")}</p>
+              <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">{t(peptidesOnly ? "Explore the science of peptides" : "Explore the science of neurological wellness")}</h1>
+              <p className="mt-5 max-w-2xl text-base leading-7 text-gray-200">{t(peptidesOnly ? "Discover educational information about peptides and prepare for a conversation with your healthcare professional." : "Discover educational information about peptides, supplements, and nutrition, and prepare for a conversation with your healthcare professional.")}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link to="/register" className="inline-flex items-center justify-center gap-2 bg-aeviora-gold px-5 py-3 text-sm font-semibold text-aeviora-black transition hover:bg-aeviora-lightGold">{t("Sign up for free")}<ArrowRight aria-hidden="true" size={17} /></Link>
                 <a href="#explore" className="inline-flex items-center justify-center border border-white/50 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">{t("Explore the topics")}</a>
               </div>
             </div>
-            <div className="flex min-h-64 items-center justify-center border border-white/20 bg-white/5 p-8 sm:min-h-80" role="img" aria-label="Illustration of a brain">
-              <div className="flex h-56 w-56 items-center justify-center rounded-full border border-aeviora-gold/50 bg-aeviora-gold/10 sm:h-72 sm:w-72"><Brain aria-hidden="true" strokeWidth={0.8} className="h-40 w-40 text-aeviora-lightGold sm:h-52 sm:w-52" /></div>
+            <div className="flex min-h-64 items-center justify-center border border-white/20 bg-white/5 p-8 sm:min-h-80" role="img" aria-label={peptidesOnly ? "Illustration representing peptides" : "Illustration of a brain"}>
+              <div className="flex h-56 w-56 items-center justify-center rounded-full border border-aeviora-gold/50 bg-aeviora-gold/10 sm:h-72 sm:w-72">{peptidesOnly ? <Sparkles aria-hidden="true" strokeWidth={0.8} className="h-40 w-40 text-aeviora-lightGold sm:h-52 sm:w-52" /> : <Brain aria-hidden="true" strokeWidth={0.8} className="h-40 w-40 text-aeviora-lightGold sm:h-52 sm:w-52" />}</div>
             </div>
           </div>
         </section>
         <section id="explore" className="scroll-mt-28 bg-white px-6 py-14" aria-labelledby="explore-heading">
           <div className="mx-auto max-w-7xl">
             <p className="text-xs font-semibold uppercase text-aeviora-gold">{t("Educational overview")}</p>
-            <h2 id="explore-heading" className="mt-2 font-display text-3xl text-aeviora-charcoal">{t("Explore neurological wellness topics")}</h2>
+            <h2 id="explore-heading" className="mt-2 font-display text-3xl text-aeviora-charcoal">{t(peptidesOnly ? "Explore peptide topics" : "Explore neurological wellness topics")}</h2>
             <p className="mt-4 max-w-3xl text-base leading-7 text-aeviora-slate">{t("Browse concepts and examples to learn more. Inclusion is educational and does not confirm that a product or service is available or appropriate for you.")}</p>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {concepts.map(({ id, title, icon: Icon, description }) => <article key={id} className="neurology-card border border-aeviora-border bg-aeviora-ivory p-6">
+              {concepts.filter((item) => !peptidesOnly || item.id === "peptides").map(({ id, title, icon: Icon, description }) => <article key={id} className="neurology-card border border-aeviora-border bg-aeviora-ivory p-6">
                 <Icon aria-hidden="true" className="text-aeviora-primary" size={26} />
                 <h3 className="mt-4 font-display text-xl text-aeviora-charcoal">{t(title)}</h3>
                 <p className="mt-3 text-sm leading-6 text-aeviora-slate">{t(description)}</p>
-                {id === "peptides" ? <nav aria-label={t("Peptide related topics")} className="mt-5 border-t border-aeviora-border pt-4"><p className="text-xs font-semibold uppercase text-aeviora-slate">{t("Related topics")}</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">{["Nootropics", "Neuropeptides", "Antioxidants"].map((name) => <button type="button" key={name} onClick={() => searchTopic(name)} className="text-left text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t(name)}</button>)}</div></nav> : <button type="button" onClick={() => searchTopic(title)} className="mt-5 text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t("Explore examples")}</button>}
+                {id === "peptides" ? <nav aria-label={t("Peptide related topics")} className="mt-5 border-t border-aeviora-border pt-4"><p className="text-xs font-semibold uppercase text-aeviora-slate">{t("Related topics")}</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">{["Nootropics", "Neuropeptides", "Antioxidants", "Carrier and Signaling Peptides", "GH, GRH and Secretagogue"].map((name) => <button type="button" key={name} onClick={() => searchTopic(name)} className="text-left text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t(name)}</button>)}</div></nav> : <button type="button" onClick={() => searchTopic(title)} className="mt-5 text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t("Explore examples")}</button>}
               </article>)}
             </div>
             <div className="mt-12 border-t border-aeviora-border pt-8">
               <h2 className="font-display text-3xl text-aeviora-charcoal">{t("Search topics and examples")}</h2>
               <div role="search" className="mt-5 max-w-2xl">
                 <label htmlFor="neurology-search" className="block text-sm font-semibold text-aeviora-charcoal">{t("Search concepts and ingredients")}</label>
-                <div className="mt-2 flex items-center gap-3 border border-aeviora-border bg-white px-4 focus-within:border-aeviora-primary focus-within:ring-2 focus-within:ring-aeviora-softSage"><Search size={19} aria-hidden="true" className="shrink-0 text-aeviora-slate" /><input id="neurology-search" type="search" maxLength={100} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("Try neuropeptides, omega-3, or nutrition")} className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" aria-describedby="neurology-search-help" /></div>
+                <div className="mt-2 flex items-center gap-3 border border-aeviora-border bg-white px-4 focus-within:border-aeviora-primary focus-within:ring-2 focus-within:ring-aeviora-softSage"><Search size={19} aria-hidden="true" className="shrink-0 text-aeviora-slate" /><input id="neurology-search" type="search" maxLength={100} value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t(peptidesOnly ? "Try neuropeptides or GHK-Cu" : "Try neuropeptides, omega-3, or nutrition")} className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none" aria-describedby="neurology-search-help" /></div>
                 <p id="neurology-search-help" className="mt-2 text-xs leading-5 text-aeviora-slate">{t("Search this educational collection by topic, ingredient, or example. Results update as you type.")}</p>
               </div>
               <p role="status" className="mt-6 text-sm text-aeviora-slate">{resultCount} {t("results")}</p>
@@ -101,6 +107,11 @@ export default function Neurology() {
     </div>
   );
 }
+
+
+
+
+
 
 
 

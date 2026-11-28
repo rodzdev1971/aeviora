@@ -42,7 +42,8 @@ export default function App() {
 
     <><LanguageSelector /><Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/neurology" element={<Neurology />} />
+      <Route path="/Peptides" element={<Neurology key="peptides" peptidesOnly />} />
+      <Route path="/neurology" element={<Neurology key="neurology" />} />
       <Route path="/Neuorology" element={<Neurology />} />
       <Route path="/register" element={<Register />} />
       <Route path="/business-affiliate/register" element={<BusinessAffiliateRegistration />} />
