@@ -38,7 +38,9 @@ export default function Neurology({ peptidesOnly = false }) {
   const [query, setQuery] = useState("");
   const normalized = query.trim().toLowerCase();
   const topicNames = ["GH, GRH and Secretagogue", "Carrier and Signaling Peptides", "Nootropics", "Neuropeptides", "Antioxidants", "Supplements/Vitamins", "Nutrition"];
-  const groups = topicNames.filter((name) => !peptidesOnly || !["Supplements/Vitamins", "Nutrition"].includes(name)).map((name) => {
+  const peptidePageOnlyTopics = ["GH, GRH and Secretagogue", "Carrier and Signaling Peptides"];
+  const availableTopics = topicNames.filter((name) => peptidesOnly ? !["Supplements/Vitamins", "Nutrition"].includes(name) : !peptidePageOnlyTopics.includes(name));
+  const groups = availableTopics.map((name) => {
     const topic = entries.find((item) => item.name === name) || concepts.find((item) => item.title === name);
     const children = entries.filter((item) => item.category === name);
     const matches = (item) => `${item.name || item.title} ${item.category || ""} ${item.description} ${item.tags || ""}`.toLowerCase().includes(normalized);
@@ -80,7 +82,7 @@ export default function Neurology({ peptidesOnly = false }) {
                 <Icon aria-hidden="true" className="text-aeviora-primary" size={26} />
                 <h3 className="mt-4 font-display text-xl text-aeviora-charcoal">{t(title)}</h3>
                 <p className="mt-3 text-sm leading-6 text-aeviora-slate">{t(description)}</p>
-                {id === "peptides" ? <nav aria-label={t("Peptide related topics")} className="mt-5 border-t border-aeviora-border pt-4"><p className="text-xs font-semibold uppercase text-aeviora-slate">{t("Related topics")}</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">{["Nootropics", "Neuropeptides", "Antioxidants", "Carrier and Signaling Peptides", "GH, GRH and Secretagogue"].map((name) => <button type="button" key={name} onClick={() => searchTopic(name)} className="text-left text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t(name)}</button>)}</div></nav> : <button type="button" onClick={() => searchTopic(title)} className="mt-5 text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t("Explore examples")}</button>}
+                {id === "peptides" ? <nav aria-label={t("Peptide related topics")} className="mt-5 border-t border-aeviora-border pt-4"><p className="text-xs font-semibold uppercase text-aeviora-slate">{t("Related topics")}</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">{["Nootropics", "Neuropeptides", "Antioxidants", "Carrier and Signaling Peptides", "GH, GRH and Secretagogue"].filter((name) => availableTopics.includes(name)).map((name) => <button type="button" key={name} onClick={() => searchTopic(name)} className="text-left text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t(name)}</button>)}</div></nav> : <button type="button" onClick={() => searchTopic(title)} className="mt-5 text-sm font-semibold text-aeviora-primary underline underline-offset-4">{t("Explore examples")}</button>}
               </article>)}
             </div>
             <div className="mt-12 border-t border-aeviora-border pt-8">
