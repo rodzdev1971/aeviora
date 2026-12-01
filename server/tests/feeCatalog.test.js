@@ -12,7 +12,7 @@ import AuditLog from "../models/AuditLog.js";
 const id = "111111111111111111111111";
 function input(source) {
   const config = feeCatalogs[source];
-  return { name: "Synthetic fee", [config.billcode]: "TEST-1", description: "Synthetic catalog entry", retailPrice: 50,
+  return { name: "Synthetic fee", [config.billcode]: "TEST-1", description: "Synthetic catalog entry", retailPrice: 50, ...(source === "medicationFees" ? { strength: "10 mg", sizeType: "10 tablets" } : {}),
     [config.prices]: [{ [config.provider]: "Example A", amount: 10.1 }, { [config.provider]: "Example B", amount: 20.2 }] };
 }
 
@@ -115,4 +115,30 @@ test("admin API creates and edits arrays in all catalogs, preserves legacy field
     assert.equal((await (await request(source)).json()).fees.length, 0);
     assert.equal((await request(`${source}/${id}`, "DELETE")).status, 404);
   }
+});
+
+test("Premium catalog import preserves existing entries and is repeatable", async (t) => {
+  const records = [];
+  const store = {
+    findOne: async ({ $or }) => records.find((item) => item.importKey === $or[0].importKey ||
+      (item.name === $or[1].name && item.strength === $or[1].strength && item.sizeType === $or[1].sizeType &&
+       item.medicationPrices.some((price) => price.provider === $or[1]["medicationPrices.provider"]))) || null,
+    updateOne: async (filter, update) => {
+      if (records.some((item) => item.importKey === filter.importKey)) return { upsertedCount: 0 };
+      records.push(update.$setOnInsert); return { upsertedCount: 1 };
+    },
+  };
+  const app = express();
+  app.use("/fees", createFeeRouter({ collection: () => store,
+    authenticate: (req, res, next) => { req.user = { id: "synthetic", role: "admin" }; next(); },
+    authorize: (req, res, next) => next(), audit: async () => {} }));
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const runImport = async () => (await fetch(`http://127.0.0.1:${server.address().port}/fees/medicationFees/import-premium`, { method: "POST" })).json();
+  assert.deepEqual(await runImport(), { inserted: 41, skipped: 0 });
+  assert.equal(records.find((item) => item.name === "SEMAGLUTIDE CAPSULES").medicationPrices[0].amount, null);
+  records[0].medicationPrices[0].amount = 99;
+  assert.deepEqual(await runImport(), { inserted: 0, skipped: 41 });
+  assert.equal(records[0].medicationPrices[0].amount, 99);
 });

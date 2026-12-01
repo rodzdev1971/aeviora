@@ -7,7 +7,7 @@ import { logAudit } from "../utils/auditLogger.js";
 import { feeCatalogs } from "../../shared/feeCatalog.js";
 
 async function loadOptions(selections) {
-  const groups = await Promise.all(Object.keys(feeCatalogs).map(async (source) => {
+  const groups = await Promise.all(Object.keys(feeCatalogs).filter((source) => source !== "medicationFees").map(async (source) => {
     const filter = selections ? { _id: { $in: selections.filter((item) => item.source === source)
       .map((item) => new mongoose.Types.ObjectId(item.feeId)) } } : {};
     const documents = await mongoose.connection.db.collection(source).find(filter, {

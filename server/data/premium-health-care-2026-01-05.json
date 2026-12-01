@@ -1,0 +1,576 @@
+[
+  {
+    "name": "5-AMINO-1MQ (NNMT)",
+    "strength": "50mg Capsules",
+    "sizeType": "#30 Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 60
+      }
+    ]
+  },
+  {
+    "name": "5-AMINO-1MQ (NNMT)",
+    "strength": "3,000mcg Vial",
+    "sizeType": "10mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 125
+      }
+    ]
+  },
+  {
+    "name": "AMELEXANOX",
+    "strength": "40mg Capsules",
+    "sizeType": "#90 Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 125
+      }
+    ]
+  },
+  {
+    "name": "ELAMIPRETIDE SS-31 (Mots-C Comp.)",
+    "strength": "40mg/mL vial",
+    "sizeType": "5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 200
+      }
+    ]
+  },
+  {
+    "name": "ENCLOMIPHENE CITRATE (HCG Comp.)",
+    "strength": "12.5mg / 25mg / 50mg",
+    "sizeType": "Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 1.25
+      }
+    ]
+  },
+  {
+    "name": "ENCLOMIPHENE/ANASTROZOLE",
+    "strength": "Various Strengths",
+    "sizeType": "Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 1.5
+      }
+    ]
+  },
+  {
+    "name": "GHK-Cu (Copper Peptide)",
+    "strength": "2mg/mL",
+    "sizeType": "30 mL cream",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 45
+      }
+    ]
+  },
+  {
+    "name": "GHK-Cu (Copper Peptide)",
+    "strength": "5mg/mL",
+    "sizeType": "30 mL cream",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 57
+      }
+    ]
+  },
+  {
+    "name": "GHK-Cu (Copper Peptide)",
+    "strength": "10mg/mL",
+    "sizeType": "30 mL cream",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 90
+      }
+    ]
+  },
+  {
+    "name": "GONADORELIN",
+    "strength": "2mg Vial",
+    "sizeType": "5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 70
+      }
+    ]
+  },
+  {
+    "name": "HEXARELIN",
+    "strength": "5mg Vial",
+    "sizeType": "5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 90
+      }
+    ]
+  },
+  {
+    "name": "IPAMORELIN",
+    "strength": "15mg Vial",
+    "sizeType": "6mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 120
+      }
+    ]
+  },
+  {
+    "name": "IPAMORELIN/SERMORELIN",
+    "strength": "15mg/15mg Vial",
+    "sizeType": "10mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 140
+      }
+    ]
+  },
+  {
+    "name": "LARAZOTIDE (BPC for Gut Comp.)",
+    "strength": "0.5mg Capsules",
+    "sizeType": "#90 Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "name": "MET-ENKEPHALIN (SEMAX Comp.)",
+    "strength": "10mg Vial",
+    "sizeType": "5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 95
+      }
+    ]
+  },
+  {
+    "name": "METHYLENE BLUE CAPSULES",
+    "strength": "5, 10, 15, 25 mg",
+    "sizeType": "#100 Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 120
+      }
+    ]
+  },
+  {
+    "name": "METHYLENE BLUE INJECTION",
+    "strength": "10mg/mL Vial",
+    "sizeType": "10mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 50
+      }
+    ]
+  },
+  {
+    "name": "PE 22-28 (SEMAX Comp.)",
+    "strength": "20mg Nasal",
+    "sizeType": "Nasal Spray",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 60
+      }
+    ]
+  },
+  {
+    "name": "PENTADECAPEPTIDE ARGINATE (BPC)",
+    "strength": "2mg/mL Vial",
+    "sizeType": "5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 135
+      }
+    ]
+  },
+  {
+    "name": "PINEALON (EPITHALON comp.)",
+    "strength": "20mg Vial",
+    "sizeType": "5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 75
+      }
+    ]
+  },
+  {
+    "name": "PT-141 (Bremelanotide)",
+    "strength": "20mg Vial",
+    "sizeType": "2mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 80
+      }
+    ]
+  },
+  {
+    "name": "PT-141 (Bremelanotide)",
+    "strength": "5mg/mL Nasal",
+    "sizeType": "10mL Nasal Spray",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 125
+      }
+    ]
+  },
+  {
+    "name": "SERMORELIN",
+    "strength": "15mg Vial",
+    "sizeType": "7.5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 90
+      }
+    ]
+  },
+  {
+    "name": "SLU-PP-332",
+    "strength": "250mcg, 1000mcg",
+    "sizeType": "Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "name": "SIROLIMUS (RAPAMYCIN)",
+    "strength": "0.2% Topical",
+    "sizeType": "30 Grams",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 70
+      }
+    ]
+  },
+  {
+    "name": "TESOFENSINE (IBUTAMOREN Comp.)",
+    "strength": "500mcg",
+    "sizeType": "#30 Capsules",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 110
+      }
+    ]
+  },
+  {
+    "name": "VASOACTIVE INTESTINAL PEPTIDE -VIP",
+    "strength": "6mg Vial",
+    "sizeType": "5mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 75
+      }
+    ]
+  },
+  {
+    "name": "SEMAGLUTIDE INJ.",
+    "strength": "2.5mg/mL",
+    "sizeType": "1 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 32.5
+      }
+    ]
+  },
+  {
+    "name": "SEMAGLUTIDE INJ.",
+    "strength": "2.5mg/mL",
+    "sizeType": "2 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 65
+      }
+    ]
+  },
+  {
+    "name": "SEMAGLUTIDE INJ.",
+    "strength": "2.5mg/mL",
+    "sizeType": "3 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 97.5
+      }
+    ]
+  },
+  {
+    "name": "SEMAGLUTIDE INJ.",
+    "strength": "2.5mg/mL",
+    "sizeType": "4 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 115
+      }
+    ]
+  },
+  {
+    "name": "SEMAGLUTIDE INJ.",
+    "strength": "2.5mg/mL",
+    "sizeType": "5 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 135
+      }
+    ]
+  },
+  {
+    "name": "SEMAGLUTIDE/B12 (METHYL) INJ.",
+    "strength": "2.5mg/1mg/mL",
+    "sizeType": "5 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 150
+      }
+    ]
+  },
+  {
+    "name": "SEMAGLUTIDE CAPSULES",
+    "strength": "3mg, 7mg, 14mg",
+    "sizeType": "each",
+    "billcode": "",
+    "description": "Price: See Portal",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": null
+      }
+    ]
+  },
+  {
+    "name": "TIRZEPATIDE INJ.",
+    "strength": "10mg/mL",
+    "sizeType": "1 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 65
+      }
+    ]
+  },
+  {
+    "name": "TIRZEPATIDE INJ.",
+    "strength": "10mg/mL",
+    "sizeType": "2 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 120
+      }
+    ]
+  },
+  {
+    "name": "TIRZEPATIDE INJ.",
+    "strength": "10mg/mL",
+    "sizeType": "3 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 175
+      }
+    ]
+  },
+  {
+    "name": "TIRZEPATIDE INJ.",
+    "strength": "10mg/mL",
+    "sizeType": "4 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 195
+      }
+    ]
+  },
+  {
+    "name": "TIRZEPATIDE INJ.",
+    "strength": "10mg/mL",
+    "sizeType": "5 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 225
+      }
+    ]
+  },
+  {
+    "name": "TIRZEPATIDE/GLYCINE INJ.",
+    "strength": "10mg/5mg/mL",
+    "sizeType": "5 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 240
+      }
+    ]
+  },
+  {
+    "name": "TIRZEPATIDE INJ. (HIGHER-DOSE)",
+    "strength": "25mg/mL",
+    "sizeType": "3 mL",
+    "billcode": "",
+    "description": "",
+    "retailPrice": null,
+    "medicationPrices": [
+      {
+        "provider": "Premium Health Care",
+        "amount": 300
+      }
+    ]
+  }
+]

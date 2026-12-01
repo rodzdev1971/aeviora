@@ -1,4 +1,6 @@
 import express from "express";
+import { createRequire } from "node:module";
+const premiumCatalog = createRequire(import.meta.url)("../data/premium-health-care-2026-01-05.json");
 import mongoose from "mongoose";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { logAudit } from "../utils/auditLogger.js";
@@ -20,7 +22,7 @@ export function createFeeRouter({ collection = (source) => mongoose.connection.d
   router.get("/:source", async (req, res) => {
     const config = feeCatalogs[req.params.source];
     const fees = await collection(req.params.source).find({}, { projection: {
-      name: 1, description: 1, order: 1, [config.billcode]: 1, retailPrice: 1, [config.prices]: 1, pricingType: 1, discount: 1,
+      name: 1, description: 1, strength: 1, sizeType: 1, order: 1, [config.billcode]: 1, retailPrice: 1, [config.prices]: 1, pricingType: 1, discount: 1,
     } }).sort({ name: 1, description: 1 }).toArray();
     res.json({ fees });
   });
@@ -54,6 +56,21 @@ export function createFeeRouter({ collection = (source) => mongoose.connection.d
       action: req.params.id ? "FEE_UPDATED" : "FEE_CREATED", targetType: req.params.source, targetId: String(fee._id) });
     return res.status(req.params.id ? 200 : 201).json({ fee });
   }
+  router.post("/medicationFees/import-premium", async (req, res) => {
+    const store = collection("medicationFees");
+    let inserted = 0;
+    let skipped = 0;
+    for (const [index, raw] of premiumCatalog.entries()) {
+      const item = feeInput("medicationFees").parse(raw);
+      const importKey = `premium-health-care-2026-01-05:${index + 1}`;
+      const existing = await store.findOne({ $or: [{ importKey }, { name: item.name, strength: item.strength, sizeType: item.sizeType, "medicationPrices.provider": "Premium Health Care" }] });
+      if (existing) { skipped++; continue; }
+      const result = await store.updateOne({ importKey }, { $setOnInsert: { ...item, importKey, createdAt: new Date(), updatedAt: new Date() } }, { upsert: true });
+      if (result.upsertedCount) inserted++; else skipped++;
+    }
+    await audit({ req, actorId: req.user.id, actorRole: req.user.role, action: "MEDICATION_CATALOG_IMPORTED", targetType: "medicationFees", targetId: "premium-health-care-2026-01-05" });
+    return res.json({ inserted, skipped });
+  });
   router.post("/:source", save);
   router.put("/:source/:id", save);
   router.delete("/:source/:id", async (req, res) => {

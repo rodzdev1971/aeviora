@@ -10,6 +10,17 @@ const money = z.number().finite().min(0).max(100000000).refine(
 export function feeInput(source) {
   const config = Object.hasOwn(feeCatalogs, source) ? feeCatalogs[source] : null;
   if (!config) throw new Error("Unknown fee catalog.");
+  if (source === "medicationFees") return z.strictObject({
+    name: z.string().trim().min(1).max(300),
+    billcode: z.string().trim().max(100),
+    description: z.string().trim().max(4000),
+    strength: z.string().trim().min(1).max(300),
+    sizeType: z.string().trim().min(1).max(300),
+    retailPrice: money.nullable(),
+    medicationPrices: z.array(z.strictObject({ provider: z.string().trim().min(1).max(300), amount: money.nullable() }))
+      .min(1).max(200).refine((rows) => new Set(rows.map((row) => row.provider.toLowerCase())).size === rows.length,
+        "Use each provider only once per fee."),
+  });
   const priced = z.strictObject({
     name: z.string().trim().min(1).max(300),
     [config.billcode]: z.string().trim().max(100),
