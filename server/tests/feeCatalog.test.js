@@ -142,3 +142,21 @@ test("Premium catalog import preserves existing entries and is repeatable", asyn
   assert.deepEqual(await runImport(), { inserted: 0, skipped: 41 });
   assert.equal(records[0].medicationPrices[0].amount, 99);
 });
+
+test("unavailable import data does not prevent other fee routes from starting", async (t) => {
+  const app = express();
+  app.use("/fees", createFeeRouter({
+    collection: () => ({ find: () => ({ sort: () => ({ toArray: async () => [] }) }) }),
+    authenticate: (req, res, next) => { req.user = { id: "synthetic", role: "admin" }; next(); },
+    authorize: (req, res, next) => next(), audit: async () => {},
+    loadPremiumCatalog: async () => { throw new Error("missing catalog"); },
+  }));
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}/fees`;
+  assert.equal((await fetch(`${base}/laboratoryFees`)).status, 200);
+  const response = await fetch(`${base}/medicationFees/import-premium`, { method: "POST" });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).message, "Premium Health Care catalog is unavailable. Please try again later.");
+});

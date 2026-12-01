@@ -1,6 +1,5 @@
 import express from "express";
-import { createRequire } from "node:module";
-const premiumCatalog = createRequire(import.meta.url)("../data/premium-health-care-2026-01-05.json");
+import { readFile } from "node:fs/promises";
 import mongoose from "mongoose";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { logAudit } from "../utils/auditLogger.js";
@@ -8,7 +7,8 @@ import { feeCatalogs } from "../../shared/feeCatalog.js";
 import { feeInput } from "../services/feeCatalog.js";
 
 export function createFeeRouter({ collection = (source) => mongoose.connection.db.collection(source),
-  authenticate = requireAuth, authorize = requireRole("admin"), audit = logAudit } = {}) {
+  authenticate = requireAuth, authorize = requireRole("admin"), audit = logAudit,
+  loadPremiumCatalog = async () => JSON.parse(await readFile(new URL("../data/premium-health-care-2026-01-05.json", import.meta.url), "utf8")) } = {}) {
   const router = express.Router();
   router.use(authenticate, authorize);
   router.param("source", (req, res, next, source) => {
@@ -57,6 +57,9 @@ export function createFeeRouter({ collection = (source) => mongoose.connection.d
     return res.status(req.params.id ? 200 : 201).json({ fee });
   }
   router.post("/medicationFees/import-premium", async (req, res) => {
+    let premiumCatalog;
+    try { premiumCatalog = await loadPremiumCatalog(); }
+    catch { return res.status(503).json({ message: "Premium Health Care catalog is unavailable. Please try again later." }); }
     const store = collection("medicationFees");
     let inserted = 0;
     let skipped = 0;
