@@ -56,6 +56,7 @@ export default function DashboardLayout() {
           { label: "Email manager", href: "/admin/email-templates", icon: <Mail size={18} aria-hidden="true" /> },
           { label: "Benefits", href: "/admin/benefits", icon: <ShieldCheck size={18} /> },
           { label: "Fee catalogs", href: "/admin/fees", icon: <ShieldCheck size={18} /> },
+          { label: "Therapy starting prices", href: "/admin/therapy-prices", icon: <CreditCard size={18} /> },
           { label: "Manage memberships", href: "/admin/memberships", icon: <ShieldCheck size={18} /> },
         ]
       : []),

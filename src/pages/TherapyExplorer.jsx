@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Search, X } from "lucide-react";
 import { useLanguage } from "../i18n/useLanguage.js";
@@ -8,6 +8,7 @@ import { therapyMedications, regulatorySources, researchReviewedAt } from "../ut
 import MedicationIllustration from "../components/MedicationIllustration.jsx";
 import TherapyTopicOverview from "../components/TherapyTopicOverview.jsx";
 import { searchTherapies } from "../util/therapySearch.js";
+import { apiRequest } from "../util/api.js";
 
 function SourceLink({ source, compact = false }) {
   return <a href={source.url} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex items-center gap-2 ${compact ? "text-xs" : "text-sm"} font-semibold text-aeviora-primary underline underline-offset-4`}>{source.title}<ExternalLink size={14} aria-hidden="true" /></a>;
@@ -35,6 +36,16 @@ export default function TherapyExplorer({ embedded = false, onClose }) {
   const topic = protocols.find((item) => item.id === topicId);
   const medications = therapyMedications[topicId] || [];
   const medication = medications.find((item) => item.id === medicationId);
+  const [prices, setPrices] = useState([]);
+  useEffect(() => {
+    if (!medicationId) return;
+    const controller = new AbortController();
+    apiRequest("/api/therapy-prices", { signal: controller.signal })
+      .then((data) => setPrices(data.prices))
+      .catch(() => { if (!controller.signal.aborted) setPrices([]); });
+    return () => controller.abort();
+  }, [topicId, medicationId]);
+  const price = prices.find((item) => item.topicId === topicId && item.medicationId === medicationId);
   const invalid = (topicId && !topic) || (medicationId && !medication);
   useEffect(() => { if (!embedded) heading.current?.focus(); }, [topicId, medicationId, embedded]);
   const title = invalid ? (spanish ? "Tema no encontrado" : "Topic not found") : medication?.name || (topic ? t(topic.name) : (spanish ? "Explora las terapias" : "Explore therapy topics"));
@@ -66,6 +77,7 @@ export default function TherapyExplorer({ embedded = false, onClose }) {
       {results.medications.length > 0 && <div><h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-aeviora-primary">{spanish ? "Medicamentos" : "Medications"}</h3><div className="grid gap-3 sm:grid-cols-2">{results.medications.map(({ medication: item, topic: parent }) => <Link key={`${parent.id}/${item.id}`} to={`/therapies/${parent.id}/${item.id}`} className="card group transition hover:border-aeviora-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aeviora-primary">
         <div className="flex items-center justify-between gap-3"><h4 className="font-display text-xl text-aeviora-primary">{item.name}</h4><ArrowRight size={18} aria-hidden="true" /></div><p className="mt-2 text-sm text-aeviora-slate">{read(item.category)}</p><p className="mt-3 text-xs text-aeviora-slate">{t(parent.name)}</p>
         <p className="mt-3 text-xs font-semibold text-amber-900">{item.regulatoryType === "offLabel" ? (spanish ? "Uso off-label para longevidad" : "Off-label for longevity") : (spanish ? "No aprobado por la FDA para longevidad" : "Not FDA-approved for longevity")}</p>
+        <span className="btn-outline mt-4 inline-flex">{spanish ? "Ver medicamento" : "View medication"}</span>
       </Link>)}</div></div>}
       {results.topics.length > 0 && <div><h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-aeviora-primary">{spanish ? "Temas" : "Topics"}</h3><div className="grid gap-3 sm:grid-cols-2">{results.topics.map((item) => <Link key={item.id} to={`/therapies/${item.id}`} className="flex items-center gap-4 rounded-2xl border border-aeviora-border bg-white p-5 transition hover:border-aeviora-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aeviora-primary"><span className="text-aeviora-primary" aria-hidden="true">{item.icon}</span><span className="min-w-0 flex-1"><span className="block font-semibold">{t(item.name)}</span><span className="mt-1 block text-xs text-aeviora-slate">{t(item.description)}</span></span><ArrowRight size={17} aria-hidden="true" /></Link>)}</div></div>}
     </section> : invalid ? <div className="card"><p>{spanish ? "Esta guía no está disponible. Vuelve a los temas para seguir explorando." : "This guide is not available. Return to the topics to keep exploring."}</p><Link to="/therapies" className="btn-primary mt-5 inline-block">{spanish ? "Ver temas" : "Browse topics"}</Link></div> : medication ? <>
@@ -75,6 +87,7 @@ export default function TherapyExplorer({ embedded = false, onClose }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-aeviora-primary">{read(medication.category)}</p>
           <p className="text-lg leading-8 text-aeviora-charcoal">{read(medication.intro)}</p>
           {medication.introSource && <SourceLink source={medication.introSource} />}
+          {price && <div><Link to="/appointments" className="group inline-flex w-full items-center justify-between gap-6 rounded-2xl bg-aeviora-gold px-6 py-4 text-aeviora-black shadow-md transition hover:bg-aeviora-warmSand hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aeviora-primary sm:w-auto"><span><span className="block text-sm font-semibold">{spanish ? "Desde " : "Starting at "}{new Intl.NumberFormat(spanish ? "es-US" : "en-US", { style: "currency", currency: "USD" }).format(price.priceCents / 100)}</span><span className="mt-1 block text-lg font-bold">{spanish ? "Reservar una cita" : "Book an appointment"}</span></span><ArrowRight size={22} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></Link><p className="mt-2 text-xs text-aeviora-slate">{spanish ? "Habla con un profesional sobre tus opciones." : "Talk with a clinician about your options."}</p></div>}
           <a href="#research-studies" className="btn-primary inline-flex items-center gap-2">{spanish ? "Descubrir los estudios" : "Discover the studies"}<ArrowRight size={17} aria-hidden="true" /></a>
           <p className="text-sm text-aeviora-slate">{spanish ? "De los mecanismos biológicos a los resultados en personas." : "From biological mechanisms to findings in people."}</p>
         </div>

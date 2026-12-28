@@ -27,6 +27,7 @@ import referralRoutes from "./routes/referralRoutes.js";
 import businessInvitationRoutes from "./routes/businessInvitationRoutes.js";
 import businessPortalRoutes from "./routes/businessPortalRoutes.js";
 import formLinkRoutes from "./routes/formLinkRoutes.js";
+import therapyPriceRoutes from "./routes/therapyPriceRoutes.js";
 
 export function createApp({ connectDatabase, trustProxy = false } = {}) {
   const app = express();
@@ -117,6 +118,7 @@ app.use("/api/admin/fees", feeRoutes);
 app.use("/api/admin/email", emailRoutes);
 app.use("/api/admin/email-templates", emailTemplateRoutes);
 app.use("/api/admin/form-links", formLinkRoutes);
+app.use("/api/therapy-prices", therapyPriceRoutes);
 app.use("/api", (req, res) => res.status(404).json({ message: "API endpoint not found." }));
 
 
