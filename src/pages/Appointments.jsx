@@ -1,15 +1,33 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, MapPin, Video } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { apiRequest } from "../util/api.js";
 import { useLanguage } from "../i18n/useLanguage.js";
 import { getLanguage } from "../i18n/language.js";
 import { appointmentTime, appointmentDate, appointmentClock, scheduleRange } from "../util/appointmentDisplay.js";
 import { US_STATES } from "../../shared/usStates.js";
+import { therapyMedications } from "../util/therapyResearch.js";
 
 export default function Appointments() {
   useLanguage();
   const language = getLanguage();
   const say = (en, es) => language === "es" ? es : en;
+  const [searchParams] = useSearchParams();
+  const topicId = searchParams.get("topic");
+  const medicationId = searchParams.get("medication");
+  const hasMedication = Boolean(topicId || medicationId);
+  const medication = (therapyMedications[topicId] || []).find((item) => item.id === medicationId);
+  const [pricing, setPricing] = useState({ loading: true, consultationCents: null, medicationCents: null, failed: false });
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([apiRequest("/api/appointment-pricing", { signal: controller.signal }), ...(hasMedication ? [apiRequest("/api/therapy-prices", { signal: controller.signal })] : [])])
+      .then(([consultation, products]) => {
+        const product = products?.prices.find((item) => item.topicId === topicId && item.medicationId === medicationId);
+        setPricing({ loading: false, consultationCents: consultation.consultationCents, medicationCents: product?.priceCents ?? null, failed: false });
+      }).catch(() => { if (!controller.signal.aborted) setPricing({ loading: false, consultationCents: null, medicationCents: null, failed: true }); });
+    return () => controller.abort();
+  }, [topicId, medicationId, hasMedication]);
+  const money = (cents) => new Intl.NumberFormat(language === "es" ? "es-US" : "en-US", { style: "currency", currency: "USD" }).format(cents / 100);
   const [zone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [date, setDate] = useState("");
   const [dates, setDates] = useState([]);
@@ -77,6 +95,15 @@ export default function Appointments() {
     <header><p className="text-xs uppercase tracking-widest text-aeviora-gold">Aeviora Wellness</p><h1 className="mt-2 font-display text-3xl">{say("Book an appointment", "Reservar una cita")}</h1><p className="mt-3 text-sm text-aeviora-slate">{say("Choose a professional and an available time for telehealth or an in-person visit.", "Elige un profesional y un horario disponible para una visita virtual o presencial.")}</p></header>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error} <button type="button" onClick={refresh} className="underline">{say("Refresh", "Actualizar")}</button></p>}
     {message && <p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{message}</p>}
+    <section className="rounded-3xl border border-aeviora-gold bg-white p-6" aria-labelledby="appointment-fees">
+      <h2 id="appointment-fees" className="font-display text-2xl">{say("Appointment cost estimate", "Estimación del costo de la cita")}</h2>
+      {pricing.loading ? <p role="status" className="mt-3">{say("Loading prices…", "Cargando precios…")}</p> : pricing.failed ? <p role="alert" className="mt-3">{say("Prices could not be loaded. Refresh the page or contact the office before booking.", "No se pudieron cargar los precios. Actualiza la página o contacta a la oficina antes de reservar.")}</p> : <>
+        <dl className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-4"><dt>{say("Consultation fee", "Costo de consulta")}</dt><dd className="font-semibold">{pricing.consultationCents == null ? say("Not available", "No disponible") : money(pricing.consultationCents)}</dd></div>
+          {hasMedication && <div className="flex justify-between gap-4"><dt>{medication?.name || say("Selected medication", "Medicamento seleccionado")} · {say("starting price", "precio inicial")}</dt><dd className="font-semibold">{pricing.medicationCents == null ? say("Not available", "No disponible") : money(pricing.medicationCents)}</dd></div>}
+          <div className="flex justify-between gap-4 border-t border-aeviora-border pt-3 text-base"><dt className="font-semibold">{hasMedication ? say("Estimated total starting at", "Total estimado desde") : say("Estimated consultation total", "Total estimado de consulta")}</dt><dd className="font-bold">{pricing.consultationCents == null || (hasMedication && pricing.medicationCents == null) ? say("Not available", "No disponible") : money(pricing.consultationCents + (hasMedication ? pricing.medicationCents : 0))}</dd></div></dl>
+        <p className="mt-4 text-sm leading-6 text-aeviora-slate">{say("The consultation fee covers your visit with a clinician.", "El costo de consulta cubre tu visita con un profesional.")} {hasMedication && say("The medication amount is a starting price; the actual product and price depend on your clinical evaluation and may vary.", "El importe del medicamento es un precio inicial; el producto y precio reales dependen de tu evaluación clínica y pueden variar.")} {say("Prices may change. Booking does not collect payment; contact the office for billing details.", "Los precios pueden cambiar. La reserva no cobra el pago; contacta a la oficina para detalles de facturación.")}</p>
+      </>}
+    </section>
     <section className="card space-y-5" aria-labelledby="available-slots">
       <h2 id="available-slots" className="font-display text-2xl">{say("Available appointments", "Citas disponibles")}</h2>
       <label className="label block max-w-xl">{say("State where you will attend the appointment", "Estado donde estarás durante la cita")}<select required className="input mt-2" value={patientState} disabled={loading || busy} onChange={(event) => {

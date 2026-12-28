@@ -33,6 +33,7 @@ import AdminPayments from "./pages/AdminPayments.jsx";
 import AdminEmailTemplates from "./pages/AdminEmailTemplates.jsx";
 import AdminFormLinks from "./pages/AdminFormLinks.jsx";
 import AdminTherapyPrices from "./pages/AdminTherapyPrices.jsx";
+import AdminAppointmentPricing from "./pages/AdminAppointmentPricing.jsx";
 import ProtectedRoute from "./components/protectedroute";
 import DashboardLayout from "./components/dashboardlayout";
 
@@ -90,6 +91,7 @@ export default function App() {
               <Route path="admin/email-templates" element={<AdminEmailTemplates />} />
               <Route path="admin/form-links" element={<AdminFormLinks />} />
               <Route path="admin/therapy-prices" element={<AdminTherapyPrices />} />
+              <Route path="admin/appointment-pricing" element={<AdminAppointmentPricing />} />
             </Route>
         </Route>
       </Route>
