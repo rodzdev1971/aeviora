@@ -66,8 +66,8 @@ export default function DashboardLayout() {
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-[260px_1fr]">
 
       {/* <!-- Left Aside Menu --> */}
-      <aside className="bg-aeviora-black text-white md:min-h-screen">
-        <div className="sticky top-0 p-4">
+      <aside className="bg-aeviora-black text-white md:sticky md:top-0 md:h-screen md:overflow-y-auto md:overscroll-contain">
+        <div className="p-4">
         <Link to="/dashboard" className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-full border border-aeviora-gold text-xl font-bold text-aeviora-gold">{t("A")}</div>
           <div>
