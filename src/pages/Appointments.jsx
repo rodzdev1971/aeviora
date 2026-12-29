@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, MapPin, Video } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../util/api.js";
 import { useLanguage } from "../i18n/useLanguage.js";
 import { getLanguage } from "../i18n/language.js";
@@ -13,6 +13,10 @@ export default function Appointments() {
   const language = getLanguage();
   const say = (en, es) => language === "es" ? es : en;
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const rescheduleProvider = searchParams.get("rescheduleProvider");
+  const rescheduleSlot = searchParams.get("rescheduleSlot");
+  const rescheduling = Boolean(rescheduleProvider || rescheduleSlot);
   const topicId = searchParams.get("topic");
   const medicationId = searchParams.get("medication");
   const hasMedication = Boolean(topicId || medicationId);
@@ -45,6 +49,7 @@ export default function Appointments() {
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState(null);
   const [revision, setRevision] = useState(0);
+  const original = mine.find((item) => item.providerId === rescheduleProvider && item._id === rescheduleSlot && item.status === "booked");
   const selectedDate = dates.some((item) => item.date === date) ? date : "";
   useEffect(() => {
     const controller = new AbortController();
@@ -76,24 +81,36 @@ export default function Appointments() {
   const provider = providers.find((item) => item._id === providerId);
   const eligibleProviders = providers.filter((item) => item.active && item.authorizedStates?.includes(patientState));
   const available = selectedDate ? slots.filter((slot) => !mode || slot.mode === mode) : [];
-  function refresh() { setError(""); setSlots([]); setDatesLoading(Boolean(providerId)); setSlotsLoading(Boolean(providerId && selectedDate)); setSelected(null); setRevision((value) => value + 1); }
+  function refresh(preserveError = false) { if (!preserveError) setError(""); setSlots([]); setDatesLoading(Boolean(providerId)); setSlotsLoading(Boolean(providerId && selectedDate)); setSelected(null); setRevision((value) => value + 1); }
   async function action(slot, operation) {
     if (busy) return;
     if (operation === "cancel" && !window.confirm(say("Cancel this appointment?", "¿Cancelar esta cita?"))) return;
+    if (operation === "book" && rescheduling && !original) { setError(say("The original appointment is no longer available to change. Refresh and review your appointments.", "La cita original ya no está disponible para cambiar. Actualiza y revisa tus citas.")); return; }
     setBusy(true); setError(""); setMessage("");
     try {
+      let cancellationFailed = false;
       await apiRequest(`/api/appointments/providers/${slot.providerId}/slots/${slot._id}/${operation}`, {
         method: "POST", ...(operation === "book" ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ patientState }) } : {}),
       });
-      setMessage(operation === "book" ? say("Your appointment is confirmed. Visit details are in My appointments below.", "Tu cita está confirmada. Los detalles están en Mis citas a continuación.") : say("Appointment cancelled.", "Cita cancelada."));
-      refresh();
+      if (operation === "book" && rescheduling) {
+        try {
+          await apiRequest(`/api/appointments/providers/${original.providerId}/slots/${original._id}/cancel`, { method: "POST" });
+          setMessage(say("Your new appointment is confirmed and the previous appointment was cancelled.", "Tu nueva cita está confirmada y la cita anterior fue cancelada."));
+        } catch {
+          cancellationFailed = true;
+          setError(say("Your new appointment is confirmed, but the previous appointment could not be cancelled. Review both appointments below and cancel the previous one or contact the office.", "Tu nueva cita está confirmada, pero no se pudo cancelar la cita anterior. Revisa ambas citas abajo y cancela la anterior o contacta a la oficina."));
+        }
+        navigate("/appointments", { replace: true });
+      } else setMessage(operation === "book" ? say("Your appointment is confirmed. Visit details are in My appointments below.", "Tu cita está confirmada. Los detalles están en Mis citas a continuación.") : say("Appointment cancelled.", "Cita cancelada."));
+      refresh(cancellationFailed);
     } catch (failure) { setError(failure.message); setSelected(null); setSlots([]); setDatesLoading(Boolean(providerId)); setSlotsLoading(Boolean(providerId && selectedDate)); setRevision((value) => value + 1); }
     finally { setBusy(false); }
   }
   const status = (slot) => slot.status === "cancelled" ? say("Cancelled", "Cancelada") : new Date(slot.endsAt) < new Date() ? say("Past appointment", "Cita pasada") : say("Confirmed", "Confirmada");
   return <section className="mx-auto max-w-5xl space-y-6">
     <header><p className="text-xs uppercase tracking-widest text-aeviora-gold">Aeviora Wellness</p><h1 className="mt-2 font-display text-3xl">{say("Book an appointment", "Reservar una cita")}</h1><p className="mt-3 text-sm text-aeviora-slate">{say("Choose a professional and an available time for telehealth or an in-person visit.", "Elige un profesional y un horario disponible para una visita virtual o presencial.")}</p></header>
-    {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error} <button type="button" onClick={refresh} className="underline">{say("Refresh", "Actualizar")}</button></p>}
+    {rescheduling && <div className="rounded-xl border border-aeviora-gold bg-white p-4 text-sm"><p className="font-semibold">{say("Change your appointment", "Cambiar tu cita")}</p><p className="mt-2">{say("Choose a new time below. Your current appointment stays confirmed until the new time is booked; we will then try to cancel the previous appointment.", "Elige un nuevo horario abajo. Tu cita actual permanece confirmada hasta reservar el nuevo horario; después intentaremos cancelar la cita anterior.")}</p>{!loading && !original && <p role="alert" className="mt-2 text-red-700">{say("The original appointment could not be found. Return to the dashboard and try again.", "No se encontró la cita original. Regresa al panel e inténtalo de nuevo.")}</p>}</div>}
+    {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error} <button type="button" onClick={() => refresh()} className="underline">{say("Refresh", "Actualizar")}</button></p>}
     {message && <p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{message}</p>}
     <section className="rounded-3xl border border-aeviora-gold bg-white p-6" aria-labelledby="appointment-fees">
       <h2 id="appointment-fees" className="font-display text-2xl">{say("Appointment cost estimate", "Estimación del costo de la cita")}</h2>
@@ -121,7 +138,7 @@ export default function Appointments() {
           setDate(event.target.value); setSelected(null); setSlots([]); setSlotsLoading(Boolean(event.target.value)); setError("");
         }}><option value="">{datesLoading ? say("Loading dates…", "Cargando fechas…") : say("Choose a date", "Elige una fecha")}</option>{dates.map((item) => <option key={item.date} value={item.date}>{appointmentDate(item.date, language)} · {item.count} {item.count === 1 ? say("available time", "horario disponible") : say("available times", "horarios disponibles")}</option>)}</select></label>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-aeviora-slate">{say("All dates and times shown in", "Todas las fechas y horas se muestran en")} <strong>{zone}</strong>. {say("Choose a date to see that day's available times.", "Elige una fecha para ver los horarios disponibles de ese día.")}</p><button type="button" disabled={busy || loading || datesLoading} onClick={refresh} className="text-sm underline disabled:opacity-50">{say("Refresh availability", "Actualizar disponibilidad")}</button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-aeviora-slate">{say("All dates and times shown in", "Todas las fechas y horas se muestran en")} <strong>{zone}</strong>. {say("Choose a date to see that day's available times.", "Elige una fecha para ver los horarios disponibles de ese día.")}</p><button type="button" disabled={busy || loading || datesLoading} onClick={() => refresh()} className="text-sm underline disabled:opacity-50">{say("Refresh availability", "Actualizar disponibilidad")}</button></div>
       {provider && <div className="rounded-xl bg-aeviora-ivory p-4"><h3 className="font-semibold">{provider.name}{provider.credentials && `, ${provider.credentials}`}</h3><p className="text-sm">{provider.specialty}</p><p className="mt-2 whitespace-pre-line text-sm text-aeviora-slate">{provider.bio}</p></div>}
       {loading || datesLoading || (selectedDate && slotsLoading) ? <p role="status">{say("Loading appointments…", "Cargando citas…")}</p>
         : !patientState ? <p role="status">{say("Choose your consultation state to find authorized providers.", "Elige el estado de tu consulta para encontrar profesionales autorizados.")}</p>
