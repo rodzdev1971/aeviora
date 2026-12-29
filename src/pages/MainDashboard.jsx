@@ -7,6 +7,7 @@ import { apiRequest } from "../util/api";
 import TherapyExplorer from "./TherapyExplorer.jsx";
 import MembershipOptions from "../components/MembershipOptions.jsx";
 import PatientDirectory from "../components/PatientDirectory.jsx";
+import UpcomingAppointments from "../components/UpcomingAppointments.jsx";
 
 const telehealthServices = [
   {
@@ -189,6 +190,8 @@ export default function MainDashboard() {
           {t(notification)}
         </div>
       )}
+
+      <UpcomingAppointments />
 
       <section className="mt-6 border-b border-aeviora-border pb-6">
         {showTherapyQuiz ? (
