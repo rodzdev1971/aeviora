@@ -12,7 +12,7 @@ export default function Appointments() {
   useLanguage();
   const language = getLanguage();
   const say = (en, es) => language === "es" ? es : en;
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const rescheduleProvider = searchParams.get("rescheduleProvider");
   const rescheduleSlot = searchParams.get("rescheduleSlot");
@@ -43,6 +43,7 @@ export default function Appointments() {
   const [mode, setMode] = useState("");
   const [patientState, setPatientState] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -54,8 +55,8 @@ export default function Appointments() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([apiRequest("/api/appointments/providers", { signal: controller.signal }), apiRequest("/api/appointments/mine", { signal: controller.signal })])
-      .then(([list, appointments]) => { setProviders(list.providers); setMine(appointments.appointments); setLoading(false); })
-      .catch((failure) => { if (!controller.signal.aborted) { setError(failure.message); setLoading(false); } });
+      .then(([list, appointments]) => { setProviders(list.providers); setMine(appointments.appointments); setLoadFailed(false); setLoading(false); })
+      .catch((failure) => { if (!controller.signal.aborted) { setError(failure.message); setLoadFailed(true); setLoading(false); } });
     return () => controller.abort();
   }, [revision]);
   useEffect(() => {
@@ -81,7 +82,15 @@ export default function Appointments() {
   const provider = providers.find((item) => item._id === providerId);
   const eligibleProviders = providers.filter((item) => item.active && item.authorizedStates?.includes(patientState));
   const available = selectedDate ? slots.filter((slot) => !mode || slot.mode === mode) : [];
-  function refresh(preserveError = false) { if (!preserveError) setError(""); setSlots([]); setDatesLoading(Boolean(providerId)); setSlotsLoading(Boolean(providerId && selectedDate)); setSelected(null); setRevision((value) => value + 1); }
+  function refresh(preserveError = false) { if (!preserveError) setError(""); setLoading(true); setSlots([]); setDatesLoading(Boolean(providerId)); setSlotsLoading(Boolean(providerId && selectedDate)); setSelected(null); setRevision((value) => value + 1); }
+  function editAppointment(slot) {
+    setError(""); setMessage(""); setSelected(null);
+    setSearchParams((current) => { const next = new URLSearchParams(current); next.set("rescheduleProvider", slot.providerId); next.set("rescheduleSlot", slot._id); return next; });
+  }
+  function stopEditing() {
+    setSelected(null);
+    setSearchParams((current) => { const next = new URLSearchParams(current); next.delete("rescheduleProvider"); next.delete("rescheduleSlot"); return next; });
+  }
   async function action(slot, operation) {
     if (busy) return;
     if (operation === "cancel" && !window.confirm(say("Cancel this appointment?", "¿Cancelar esta cita?"))) return;
@@ -101,15 +110,23 @@ export default function Appointments() {
           setError(say("Your new appointment is confirmed, but the previous appointment could not be cancelled. Review both appointments below and cancel the previous one or contact the office.", "Tu nueva cita está confirmada, pero no se pudo cancelar la cita anterior. Revisa ambas citas abajo y cancela la anterior o contacta a la oficina."));
         }
         navigate("/appointments", { replace: true });
-      } else setMessage(operation === "book" ? say("Your appointment is confirmed. Visit details are in My appointments below.", "Tu cita está confirmada. Los detalles están en Mis citas a continuación.") : say("Appointment cancelled.", "Cita cancelada."));
+      } else {
+        if (operation === "cancel" && original?._id === slot._id && original?.providerId === slot.providerId) stopEditing();
+        setMessage(operation === "book" ? say("Your appointment is confirmed. See the details below.", "Tu cita está confirmada. Consulta los detalles a continuación.") : say("Appointment cancelled.", "Cita cancelada."));
+      }
       refresh(cancellationFailed);
-    } catch (failure) { setError(failure.message); setSelected(null); setSlots([]); setDatesLoading(Boolean(providerId)); setSlotsLoading(Boolean(providerId && selectedDate)); setRevision((value) => value + 1); }
+    } catch (failure) { setError(failure.message); setSelected(null); setLoading(true); setSlots([]); setDatesLoading(Boolean(providerId)); setSlotsLoading(Boolean(providerId && selectedDate)); setRevision((value) => value + 1); }
     finally { setBusy(false); }
   }
   const status = (slot) => slot.status === "cancelled" ? say("Cancelled", "Cancelada") : new Date(slot.endsAt) < new Date() ? say("Past appointment", "Cita pasada") : say("Confirmed", "Confirmada");
+  const upcoming = mine.filter((slot) => slot.status === "booked" && new Date(slot.endsAt) > new Date());
+  const history = mine.filter((slot) => !upcoming.includes(slot));
+  function appointmentCard(slot) {
+    const canChange = slot.status === "booked" && new Date(slot.startsAt) > new Date();
+    return <article key={slot._id} className="card"><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">{slot.providerName}</h3><span className="text-sm font-semibold">{status(slot)}</span></div><p className="mt-2">{appointmentTime(slot, zone, language)} ({zone})</p><p className="mt-2 text-sm">{slot.mode === "telehealth" ? say("Telehealth", "Teleconsulta") : slot.location}</p>{slot.status === "cancelled" && <p className="mt-2 text-sm text-aeviora-slate">{["admin", "provider"].includes(slot.cancelledBy) ? say("Cancelled by the office. Choose a new available time or contact the office.", "Cancelada por la oficina. Elige otro horario disponible o contacta a la oficina.") : say("You cancelled this appointment.", "Cancelaste esta cita.")}</p>}<div className="mt-4 flex flex-wrap gap-3">{slot.status === "booked" && new Date(slot.endsAt) > new Date() && slot.meetingUrl && <a href={slot.meetingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">{say("Open telehealth room", "Abrir sala de teleconsulta")}</a>}{canChange && <><button type="button" disabled={busy || loading} onClick={() => editAppointment(slot)} className="btn-primary disabled:opacity-50">{say("Edit appointment", "Cambiar cita")}</button><button type="button" disabled={busy || loading} onClick={() => action(slot, "cancel")} className="btn-secondary disabled:opacity-50">{say("Cancel appointment", "Cancelar cita")}</button></>}</div></article>;
+  }
   return <section className="mx-auto max-w-5xl space-y-6">
     <header><p className="text-xs uppercase tracking-widest text-aeviora-gold">Aeviora Wellness</p><h1 className="mt-2 font-display text-3xl">{say("Book an appointment", "Reservar una cita")}</h1><p className="mt-3 text-sm text-aeviora-slate">{say("Choose a professional and an available time for telehealth or an in-person visit.", "Elige un profesional y un horario disponible para una visita virtual o presencial.")}</p></header>
-    {rescheduling && <div className="rounded-xl border border-aeviora-gold bg-white p-4 text-sm"><p className="font-semibold">{say("Change your appointment", "Cambiar tu cita")}</p><p className="mt-2">{say("Choose a new time below. Your current appointment stays confirmed until the new time is booked; we will then try to cancel the previous appointment.", "Elige un nuevo horario abajo. Tu cita actual permanece confirmada hasta reservar el nuevo horario; después intentaremos cancelar la cita anterior.")}</p>{!loading && !original && <p role="alert" className="mt-2 text-red-700">{say("The original appointment could not be found. Return to the dashboard and try again.", "No se encontró la cita original. Regresa al panel e inténtalo de nuevo.")}</p>}</div>}
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">{error} <button type="button" onClick={() => refresh()} className="underline">{say("Refresh", "Actualizar")}</button></p>}
     {message && <p role="status" className="rounded-xl bg-green-50 p-4 text-green-900">{message}</p>}
     <section className="rounded-3xl border border-aeviora-gold bg-white p-6" aria-labelledby="appointment-fees">
@@ -121,7 +138,11 @@ export default function Appointments() {
         <p className="mt-4 text-sm leading-6 text-aeviora-slate">{say("The consultation fee covers your visit with a clinician.", "El costo de consulta cubre tu visita con un profesional.")} {hasMedication && say("The medication amount is a starting price; the actual product and price depend on your clinical evaluation and may vary.", "El importe del medicamento es un precio inicial; el producto y precio reales dependen de tu evaluación clínica y pueden variar.")} {say("Prices may change. Booking does not collect payment; contact the office for billing details.", "Los precios pueden cambiar. La reserva no cobra el pago; contacta a la oficina para detalles de facturación.")}</p>
       </>}
     </section>
-    <section className="card space-y-5" aria-labelledby="available-slots">
+    <section className="space-y-4" aria-labelledby="my-appointments"><h2 id="my-appointments" className="flex items-center gap-2 font-display text-2xl"><CalendarDays aria-hidden="true" />{say("Your confirmed appointments", "Tus citas confirmadas")}</h2>
+      {loading ? <p role="status">{say("Loading your appointments…", "Cargando tus citas…")}</p> : loadFailed ? <p>{say("Appointments could not be loaded. Refresh before booking.", "No se pudieron cargar las citas. Actualiza antes de reservar.")}</p> : upcoming.length ? upcoming.map(appointmentCard) : <p className="card">{say("You have no upcoming appointments.", "No tienes próximas citas.")}</p>}
+    </section>
+    {rescheduling && <div className="rounded-xl border border-aeviora-gold bg-white p-4 text-sm"><p className="font-semibold">{say("Change your appointment", "Cambiar tu cita")}</p><p className="mt-2">{say("Choose a new time below. Your current appointment stays confirmed until the new time is booked; we will then try to cancel the previous appointment.", "Elige un nuevo horario abajo. Tu cita actual permanece confirmada hasta reservar el nuevo horario; después intentaremos cancelar la cita anterior.")}</p>{!loading && !original && <p role="alert" className="mt-2 text-red-700">{say("The original appointment could not be found. Review your appointments and try again.", "No se encontró la cita original. Revisa tus citas e inténtalo de nuevo.")}</p>}<button type="button" onClick={stopEditing} disabled={busy} className="mt-3 font-semibold text-aeviora-primary underline disabled:opacity-50">{say("Keep current appointment", "Mantener la cita actual")}</button></div>}
+    {!loading && !loadFailed && (rescheduling ? Boolean(original) : !upcoming.length) && <section className="card space-y-5" aria-labelledby="available-slots">
       <h2 id="available-slots" className="font-display text-2xl">{say("Available appointments", "Citas disponibles")}</h2>
       <label className="label block max-w-xl">{say("State where you will attend the appointment", "Estado donde estarás durante la cita")}<select required className="input mt-2" value={patientState} disabled={loading || busy} onChange={(event) => {
         setPatientState(event.target.value); setProviderId(""); setDate(""); setDates([]); setSlots([]); setSelected(null); setDatesLoading(false); setSlotsLoading(false); setError("");
@@ -149,10 +170,7 @@ export default function Appointments() {
         : !available.length ? <p role="status">{say("No times are available on this date. Choose another date or refresh availability.", "No hay horarios disponibles en esta fecha. Elige otra fecha o actualiza la disponibilidad.")}</p>
         : <section aria-labelledby="daily-times" className="space-y-3"><h3 id="daily-times" className="font-semibold">{appointmentDate(selectedDate, language)}</h3><div className="grid gap-3 sm:grid-cols-2">{available.map((slot) => <button key={slot._id} type="button" disabled={busy} aria-pressed={selected?._id === slot._id} onClick={() => setSelected(slot)} className={`rounded-2xl border p-4 text-left hover:border-aeviora-primary ${selected?._id === slot._id ? "border-aeviora-primary bg-aeviora-softSage" : "border-aeviora-border"}`}><span className="block font-semibold">{appointmentClock(slot, zone, language)}</span><span className="mt-2 flex items-center gap-2 text-sm">{slot.mode === "telehealth" ? <Video size={16} aria-hidden="true" /> : <MapPin size={16} aria-hidden="true" />}{slot.mode === "telehealth" ? say("Telehealth", "Teleconsulta") : slot.location}</span><span className="mt-2 block text-xs text-aeviora-slate">{Math.round((new Date(slot.endsAt) - new Date(slot.startsAt)) / 60000)} {say("minutes", "minutos")}</span></button>)}</div></section>}
       {selected && <div className="rounded-2xl border border-aeviora-primary p-5"><h3 className="font-semibold">{say("Confirm your selection", "Confirma tu selección")}</h3><p className="mt-2 text-sm">{selected.providerName} · {appointmentTime(selected, zone, language)} ({zone})</p><p className="mt-2 text-sm">{selected.mode === "telehealth" ? say("Your telehealth link will appear after booking.", "El enlace de teleconsulta aparecerá después de reservar.") : selected.location}</p><button type="button" disabled={busy} onClick={() => action(selected, "book")} className="btn-primary mt-4 disabled:opacity-50">{busy ? say("Booking…", "Reservando…") : say("Confirm appointment", "Confirmar cita")}</button></div>}
-    </section>
-    <section className="space-y-4" aria-labelledby="my-appointments"><h2 id="my-appointments" className="flex items-center gap-2 font-display text-2xl"><CalendarDays aria-hidden="true" />{say("My appointments", "Mis citas")}</h2><p className="text-sm text-aeviora-slate">{say("Upcoming visits and the last 90 days. Confirmation and cancellation updates appear here.", "Próximas visitas y últimos 90 días. Las confirmaciones y cancelaciones aparecen aquí.")}</p>
-      {!loading && !mine.length && <p className="card">{say("You have no appointments yet.", "Aún no tienes citas.")}</p>}
-      {mine.map((slot) => <article key={slot._id} className="card"><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">{slot.providerName}</h3><span className="text-sm font-semibold">{status(slot)}</span></div><p className="mt-2">{appointmentTime(slot, zone, language)} ({zone})</p><p className="mt-2 text-sm">{slot.mode === "telehealth" ? say("Telehealth", "Teleconsulta") : slot.location}</p>{slot.status === "cancelled" && <p className="mt-2 text-sm text-aeviora-slate">{["admin", "provider"].includes(slot.cancelledBy) ? say("Cancelled by the office. Choose a new available time or contact the office.", "Cancelada por la oficina. Elige otro horario disponible o contacta a la oficina.") : say("You cancelled this appointment.", "Cancelaste esta cita.")}</p>}<div className="mt-4 flex flex-wrap gap-3">{slot.status === "booked" && new Date(slot.endsAt) > new Date() && slot.meetingUrl && <a href={slot.meetingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">{say("Open telehealth room", "Abrir sala de teleconsulta")}</a>}{slot.status === "booked" && new Date(slot.startsAt) > new Date() && <button type="button" disabled={busy} onClick={() => action(slot, "cancel")} className="btn-secondary disabled:opacity-50">{say("Cancel appointment", "Cancelar cita")}</button>}</div></article>)}
-    </section>
+    </section>}
+    {!loading && !loadFailed && history.length > 0 && <section className="space-y-4" aria-labelledby="appointment-history"><h2 id="appointment-history" className="font-display text-2xl">{say("Appointment history", "Historial de citas")}</h2><p className="text-sm text-aeviora-slate">{say("Past and cancelled appointments from the last 90 days.", "Citas pasadas y canceladas de los últimos 90 días.")}</p>{history.map(appointmentCard)}</section>}
   </section>;
 }
